@@ -153,6 +153,16 @@ if [[ -d "$xime_repo" ]]; then
     # 词库资源子模块：librime 及插件源码由 debug_build_secexp.sh 自行准备
     git -C "$xime_repo" submodule update --init --depth 1 app/src/main/assets/rime \
         || echo "警告: 词库子模块初始化失败，继续构建。" >&2
+
+    # 构建缓存：从 xime 仓库的 build_cache 分支恢复热态构建产物（app/build、app/.cxx、
+    # boost/onnx 源码、Gradle 增量索引）。失败或跳过只影响速度，不影响构建结果。
+    if [[ "${XIME_SKIP_BUILD_CACHE:-0}" != "1" ]]; then
+        python3 "$xime_repo/scripts/push_build_cache.py" restore \
+            || echo "警告: 构建缓存恢复失败，本次全量编译。" >&2
+    else
+        echo "已跳过构建缓存恢复（XIME_SKIP_BUILD_CACHE=1）"
+    fi
+
     cd "$xime_repo"
     echo "第一次执行耗时约 2+11 分钟，后续执行耗时约几十秒钟"
     ./debug_build_secexp.sh  "$@"
