@@ -49,3 +49,12 @@ journal-*/
 # 如果你不需要将最终生成的 apk 提交到源码中，建议忽略：
 # bin/
 # build/
+# =========================
+# Gradle artifact transforms：由 xime 仓库 build_cache 分支的构建缓存恢复。
+# 仓库里跟踪的 transforms 缺少被 *.bin 忽略的 metadata.bin/results.bin，
+# Gradle 无法复用，只会白占克隆体积，因此不再纳入版本库。
+# =========================
+.gradle/caches/*/transforms/
+
+# 构建缓存恢复标记（debug_build_secexp.sh 消费后自动删除）
+.xime_build_cache_restored
